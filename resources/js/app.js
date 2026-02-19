@@ -1,27 +1,21 @@
-import '../css/app.css';
 import './bootstrap';
+import { createApp } from 'vue';
+import { createPinia } from 'pinia';
+import App from './App.vue';
+import router from './router';
+import axios from './axios';
+import { useAuthStore } from './stores/auth';
 
-import { createInertiaApp } from '@inertiajs/vue3';
-import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
-import { createApp, h } from 'vue';
-import { ZiggyVue } from '../../vendor/tightenco/ziggy';
+const pinia = createPinia();
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+window.axios = axios;
 
-createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
-    resolve: (name) =>
-        resolvePageComponent(
-            `./Pages/${name}.vue`,
-            import.meta.glob('./Pages/**/*.vue'),
-        ),
-    setup({ el, App, props, plugin }) {
-        return createApp({ render: () => h(App, props) })
-            .use(plugin)
-            .use(ZiggyVue)
-            .mount(el);
-    },
-    progress: {
-        color: '#4B5563',
-    },
-});
+const app = createApp(App);
+
+app.use(pinia);
+app.use(router);
+
+const authStore = useAuthStore();
+authStore.init();
+
+app.mount('#app');
